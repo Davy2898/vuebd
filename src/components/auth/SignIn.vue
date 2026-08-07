@@ -44,6 +44,7 @@
               <span v-if="isLoading" class="spinner"></span>
               <span v-else>Sign In</span>
             </button>
+            
 
           </form>
 
@@ -63,6 +64,8 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import swal from 'sweetalert2';
+
 
 const router = useRouter();
 const email = ref('');
@@ -77,9 +80,23 @@ const handleSubmit = (event) => {
     setTimeout(() => {
         const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
         const user = users.find((item) => item.email === email.value && item.password === password.value);
-
+  
         if (!user) {
-            alert('Invalid email or password.');
+            swal.fire({
+                icon: "error",
+                title: "Incorrect email or password",
+                text: "Please check yours password or email and try again.",
+                width: "400px",
+                padding: "1.5em",
+                background: "#f8fafc",
+                confirmButtonColor: "#0ea5e9",
+                boxsahadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+                customClass: {
+                    title: "text-lg font-semibold text-gray-800",
+                    content: "text-gray-600",
+                    confirmButton: "px-4 py-2 rounded-md text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75"
+                }
+            }); 
             isLoading.value = false;
             return;
         }
@@ -259,6 +276,7 @@ const handleSubmit = (event) => {
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+
 
 @keyframes spin {
   to { transform: rotate(360deg); }
