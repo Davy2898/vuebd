@@ -6,7 +6,7 @@
         <!-- Header Branding -->
         <div class="card-header-custom text-center">
           <RouterLink to="/" class="brand-title">
-            🛍️ <b>ChicStore</b> Admin
+            <b>Admin</b> LTE
           </RouterLink>
           <p class="brand-subtitle">Create a new membership account</p>
         </div>
