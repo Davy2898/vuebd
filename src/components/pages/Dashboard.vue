@@ -1,11 +1,13 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 
 const activeMenu = ref('អ្នកជំងឺ')
 const search = ref('')
+const router = useRouter()
 
 const menuItems = [
-  { name: 'អ្នកជំងឺ', icon: '👥' },
+  { name: 'អ្នកជំងឺ', icon: '👥', to: '/patients-today' },
   { name: 'ពិនិត្យថ្លើម', icon: '🩺' },
   { name: 'លទ្ធផល', icon: '🧪' },
   { name: 'របាយការណ៍', icon: '📊' },
@@ -54,7 +56,11 @@ const filteredPatients = computed(() => {
 })
 
 function selectMenu(menu) {
-  activeMenu.value = menu
+  activeMenu.value = menu.name
+
+  if (menu.to) {
+    router.push(menu.to)
+  }
 }
 </script>
 
@@ -66,7 +72,7 @@ function selectMenu(menu) {
 
       <div class="logo">
         <div class="logo-icon">✚</div>
-
+        
         <div>
           <h2>LiverCare</h2>
           <span>Medical Center</span>
@@ -83,7 +89,8 @@ function selectMenu(menu) {
           :key="item.name"
           class="menu-item"
           :class="{ active: activeMenu === item.name }"
-          @click="selectMenu(item.name)"
+          @click="selectMenu(item)"
+          
         >
           <span class="menu-icon">{{ item.icon }}</span>
           <span>{{ item.name }}</span>
@@ -166,7 +173,7 @@ function selectMenu(menu) {
             <h2>សួស្តី លោកវេជ្ជបណ្ឌិត 👋</h2>
 
             <p>
-              សូមស្វាគមន៍មកកាន់ LiverCare
+              សូមស្វាគមន៍មកកាន់មន្ទីរពេទ្យខេត្តកំពង់ឆ្នាំង
             </p>
 
             <button class="primary-btn">
@@ -380,9 +387,8 @@ function selectMenu(menu) {
   color: #172033;
   font-family:
     Inter,
-    "Noto Sans Khmer",
-    "Segoe UI",
-    sans-serif;
+    'Kantumruy Pro', sans-serif;
+  font-size: 18px;  
 }
 
 
@@ -434,7 +440,7 @@ function selectMenu(menu) {
 
 .menu-title {
   color: #a0a7b7;
-  font-size: 10px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 1.5px;
   padding: 0 12px 12px;
@@ -456,7 +462,7 @@ nav {
   align-items: center;
   gap: 13px;
   color: #687083;
-  font-size: 13px;
+  font-size: 20px;
   cursor: pointer;
   transition: .25s ease;
   text-align: left;
@@ -511,7 +517,7 @@ nav {
   color: white;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -564,7 +570,7 @@ nav {
 .header p {
   margin: 4px 0 0;
   color: #929aaa;
-  font-size: 11px;
+  font-size: 20px;
 }
 
 .header-right {
@@ -595,7 +601,7 @@ nav {
   outline: none;
   background: transparent;
   width: 100%;
-  font-size: 11px;
+  font-size: 20px;
 }
 
 .notification {
@@ -672,12 +678,12 @@ nav {
 
 .welcome h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 40px;
 }
 
 .welcome p {
   color: #dbeafe;
-  font-size: 12px;
+  font-size: 30px;
   margin: 8px 0 18px;
 }
 
@@ -688,7 +694,7 @@ nav {
   padding: 10px 17px;
   border-radius: 9px;
   font-weight: 700;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
   transition: .25s;
 }
@@ -757,7 +763,7 @@ nav {
 
 .growth,
 .danger {
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -776,7 +782,7 @@ nav {
 
 .stat-card p {
   margin: 0;
-  font-size: 10px;
+  font-size: 20px;
   color: #8b93a7;
 }
 
@@ -829,17 +835,18 @@ nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
+
 }
 
 .card-header h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: 20px;
 }
 
 .card-header p {
   margin: 4px 0 0;
   color: #9aa2b2;
-  font-size: 9px;
+  font-size: 20px;
 }
 
 .card-header select {
@@ -847,7 +854,7 @@ nav {
   background: white;
   padding: 7px 10px;
   border-radius: 7px;
-  font-size: 9px;
+  font-size: 20px;
   color: #6b7280;
 }
 
@@ -1010,7 +1017,7 @@ nav {
   color: #2563eb;
   padding: 8px 12px;
   border-radius: 8px;
-  font-size: 9px;
+  font-size: 20px;
   cursor: pointer;
 }
 
@@ -1026,7 +1033,7 @@ table {
 
 th {
   color: #9aa2b2;
-  font-size: 9px;
+  font-size: 18px;
   font-weight: 600;
   text-align: left;
   padding: 12px;
@@ -1036,7 +1043,7 @@ th {
 td {
   padding: 13px 12px;
   border-bottom: 1px solid #f0f2f6;
-  font-size: 10px;
+  font-size: 18px;
 }
 
 .patient-name {
@@ -1044,6 +1051,7 @@ td {
   align-items: center;
   gap: 9px;
   font-weight: 600;
+
 }
 
 .patient-avatar {
@@ -1060,7 +1068,7 @@ td {
 .status {
   padding: 5px 8px;
   border-radius: 20px;
-  font-size: 8px;
+  font-size: 18px;
   display: inline-flex;
   align-items: center;
   gap: 5px;

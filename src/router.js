@@ -1,6 +1,7 @@
 import SignIn from '@/components/auth/SignIn.vue';
 import SignUp from '@/components/auth/SignUp.vue';
 import Dashboard from '@/components/pages/Dashboard.vue';
+import PatientsToday from '@/components/pages/PatientsToday.vue';
 
 import { createRouter, createWebHistory } from 'vue-router';
 const routes = [
@@ -18,6 +19,11 @@ const routes = [
         path: '/dashboard',
         name: 'Dashboard',
         component: Dashboard,
+    },
+    {
+        path: '/patients-today',
+        name: 'PatientsToday',
+        component: PatientsToday,
     },
     { path: '/:pathMatch(.*)*', redirect: { name: 'SignIn' } },
 ];
