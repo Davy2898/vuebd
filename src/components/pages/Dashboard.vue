@@ -1,823 +1,1280 @@
 <script setup>
-import { onMounted, ref } from 'vue';
-import { supabase } from '@/lib/supabase';
+import { ref, computed } from 'vue'
 
-const users = ref([]);
+const activeMenu = ref('អ្នកជំងឺ')
+const search = ref('')
 
-const fetchUsers = async () => {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .order('created_at', { ascending: false });
+const menuItems = [
+  { name: 'អ្នកជំងឺ', icon: '👥' },
+  { name: 'ពិនិត្យថ្លើម', icon: '🩺' },
+  { name: 'លទ្ធផល', icon: '🧪' },
+  { name: 'របាយការណ៍', icon: '📊' },
+]
 
-  if (error) {
-    console.error('Failed to load users', error);
-    return;
-  }
+const patients = ref([
+  {
+    id: 'P-001',
+    name: 'សុខ ដារ៉ា',
+    gender: 'ប្រុស',
+    age: 35,
+    test: 'Liver Function Test',
+    status: 'Normal',
+  },
+  {
+    id: 'P-002',
+    name: 'ចាន់ ស្រីពៅ',
+    gender: 'ស្រី',
+    age: 42,
+    test: 'ALT / AST',
+    status: 'Warning',
+  },
+  {
+    id: 'P-003',
+    name: 'ហេង វិសាល',
+    gender: 'ប្រុស',
+    age: 51,
+    test: 'Ultrasound',
+    status: 'Critical',
+  },
+  {
+    id: 'P-004',
+    name: 'ស្រីមុំ',
+    gender: 'ស្រី',
+    age: 29,
+    test: 'Liver Function Test',
+    status: 'Normal',
+  },
+])
 
-  users.value = data || [];
-};
+const filteredPatients = computed(() => {
+  return patients.value.filter((patient) =>
+    patient.name.toLowerCase().includes(search.value.toLowerCase()) ||
+    patient.id.toLowerCase().includes(search.value.toLowerCase())
+  )
+})
 
-onMounted(() => {
-  fetchUsers();
-});
+function selectMenu(menu) {
+  activeMenu.value = menu
+}
 </script>
 
 <template>
-  <div class="dashboard-container">
-    <!-- Sidebar Navigation -->
+  <div class="app">
+
+    <!-- Sidebar -->
     <aside class="sidebar">
-      <div class="doctor-profile">
-        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150" alt="Dr. Marttin Deo" class="profile-img" />
-        <h3 class="doctor-name">Dr. Dev</h3>
-        <p class="doctor-title">MBBS, FCPS - MD (Medicine), MCPS.</p>
+
+      <div class="logo">
+        <div class="logo-icon">✚</div>
+
+        <div>
+          <h2>LiverCare</h2>
+          <span>Medical Center</span>
+        </div>
       </div>
 
-      <nav class="nav-menu">
-        <a href="#" class="nav-item active">
-          <span class="icon">📊</span> Dashboard
-        </a>
-        <a href="#" class="nav-item">
-          <span class="icon">📅</span> Appointment
-        </a>
-        <a href="#" class="nav-item">
-          <span class="icon">📄</span> Appointment Page
-        </a>
-        <a href="#" class="nav-item">
-          <span class="icon">💳</span> Payment
-        </a>
-        <a href="#" class="nav-item">
-          <span class="icon">👤</span> Profile
-        </a>
-        <a href="#" class="nav-item">
-          <span class="icon">⚙️</span> Settings
-        </a>
-        <router-link to="/sign-in" class="nav-item">
-          <span class="icon">🔑</span> Sign In
-        </router-link>
-        <router-link to="/sign-out" class="nav-item logout">
-          <span class="icon">🚪</span> Logout
-        </router-link>
+      <div class="menu-title">
+        MAIN MENU
+      </div>
+
+      <nav>
+        <button
+          v-for="item in menuItems"
+          :key="item.name"
+          class="menu-item"
+          :class="{ active: activeMenu === item.name }"
+          @click="selectMenu(item.name)"
+        >
+          <span class="menu-icon">{{ item.icon }}</span>
+          <span>{{ item.name }}</span>
+        </button>
       </nav>
+
+      <div class="sidebar-bottom">
+
+        <button class="menu-item">
+          <span class="menu-icon">⚙️</span>
+          Settings
+        </button>
+
+        <div class="doctor-card">
+          <div class="doctor-avatar">
+            DR
+          </div>
+
+          <div class="doctor-info">
+            <strong>Dr. Sopheak</strong>
+            <span>Liver Specialist</span>
+          </div>
+
+          <span class="more">•••</span>
+        </div>
+
+      </div>
     </aside>
 
-    <!-- Main Content Area -->
-    <main class="main-content">
-      <!-- Top Header -->
+
+    <!-- Main -->
+    <main class="main">
+
+      <!-- Header -->
       <header class="header">
-        <h1 class="page-title">Dashboard</h1>
-        <div class="header-actions">
-          <button class="icon-btn">✉️</button>
-          <button class="icon-btn notification">🔔</button>
-          <div class="search-bar">
-            <span class="search-icon">🔍</span>
-            <input type="text" placeholder="Search" />
-          </div>
-          <button class="icon-btn menu-toggle">☰</button>
+
+        <div>
         </div>
+
+        <div class="header-right">
+
+          <div class="search-box">
+            <span>⌕</span>
+            <input
+              v-model="search"
+              placeholder="ស្វែងរកអ្នកជំងឺ..."
+            />
+          </div>
+
+          <button class="notification">
+            🔔
+            <span></span>
+          </button>
+
+          <div class="profile">
+            <div class="profile-avatar">
+              DS
+            </div>
+
+            <div>
+              <strong>Dr. Sopheak</strong>
+              <small>Doctor</small>
+            </div>
+
+            <span>⌄</span>
+          </div>
+
+        </div>
+
       </header>
 
-      <!-- Registered Users -->
-      <section class="stats-row">
-        <div class="stat-card" style="width: 100%; max-width: 100%;">
-          <div class="stat-icon blue-bg">👥</div>
-          <div class="stat-info" style="width: 100%;">
-            <span class="stat-label">Registered Users</span>
-            <h2 class="stat-value">{{ users.length }}</h2>
-            <div class="stat-sub" style="display: block; margin-top: 10px; font-size: 0.85rem;">
-              <ul style="margin: 0; padding-left: 1rem; list-style: disc;">
-                <li v-for="user in users" :key="user.id">
-                  {{ user.full_name || 'Unnamed user' }} — {{ user.email }}
-                </li>
-              </ul>
+
+      <!-- Content -->
+      <section class="content">
+
+        <!-- Welcome -->
+        <div class="welcome">
+
+          <div>
+            <h2>សួស្តី លោកវេជ្ជបណ្ឌិត 👋</h2>
+
+            <p>
+              សូមស្វាគមន៍មកកាន់ LiverCare
+            </p>
+
+            <button class="primary-btn">
+              + បន្ថែមអ្នកជំងឺ
+            </button>
+          </div>
+
+          <div class="liver-animation">
+            <div class="pulse-circle"></div>
+            🫀
+          </div>
+
+        </div>
+
+
+        <!-- Statistics -->
+        <div class="stats">
+
+          <div class="stat-card blue">
+
+            <div class="stat-top">
+              <div class="stat-icon">
+                👥
+              </div>
+
+              <span class="growth">+12.5%</span>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- Stats Cards Row -->
-      <section class="stats-row">
-        <div class="stat-card">
-          <div class="stat-icon blue-bg">👤</div>
-          <div class="stat-info">
-            <span class="stat-label">Total Patient</span>
-            <h2 class="stat-value">2000+</h2>
-            <span class="stat-sub">Till Today</span>
-          </div>
-        </div>
+            <h3>1,284</h3>
 
-        <div class="stat-card">
-          <div class="stat-icon blue-bg">💉</div>
-          <div class="stat-info">
-            <span class="stat-label">Today Patient</span>
-            <h2 class="stat-value">068</h2>
-            <span class="stat-sub">21 Dec-2021</span>
-          </div>
-        </div>
+            <p>អ្នកជំងឺសរុប</p>
 
-        <div class="stat-card">
-          <div class="stat-icon blue-bg">⏰</div>
-          <div class="stat-info">
-            <span class="stat-label">Today Appointments</span>
-            <h2 class="stat-value">085</h2>
-            <span class="stat-sub">21 Dec-2021</span>
-          </div>
-        </div>
-      </section>
+            <div class="progress">
+              <div style="width: 78%"></div>
+            </div>
 
-      <!-- Middle Grid Section -->
-      <section class="grid-middle">
-        <!-- Patients Summary Chart -->
-        <div class="card summary-card">
-          <h3>Patients Summary December 2021</h3>
-          <div class="chart-container">
-            <div class="donut-chart"></div>
           </div>
-          <div class="chart-legend">
-            <span class="legend-item"><i class="dot blue"></i> New Patients</span>
-            <span class="legend-item"><i class="dot yellow"></i> Old Patients</span>
-            <span class="legend-item"><i class="dot dark-blue"></i> Total Patients</span>
-          </div>
-        </div>
 
-        <!-- Today Appointment List -->
-        <div class="card appointment-card">
-          <div class="card-header-flex">
-            <h3>Today Appointment</h3>
-            <a href="#" class="see-all">See All</a>
-          </div>
-          <ul class="appointment-list">
-            <li>
-              <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=50" alt="Patient" />
-              <div class="patient-details">
-                <strong>M.J. Mical</strong>
-                <span>Health Cheakup</span>
+
+          <div class="stat-card green">
+
+            <div class="stat-top">
+              <div class="stat-icon">
+                🩺
               </div>
-              <span class="time-badge on-going">On Going</span>
-            </li>
-            <li>
-              <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=50" alt="Patient" />
-              <div class="patient-details">
-                <strong>Sanath Deo</strong>
-                <span>Health Cheakup</span>
+
+              <span class="growth">+8.2%</span>
+            </div>
+
+            <h3>248</h3>
+
+            <p>ពិនិត្យថ្ងៃនេះ</p>
+
+            <div class="progress">
+              <div style="width: 62%"></div>
+            </div>
+
+          </div>
+
+
+          <div class="stat-card orange">
+
+            <div class="stat-top">
+              <div class="stat-icon">
+                ⚠️
               </div>
-              <span class="time-badge">12:30 PM</span>
-            </li>
-            <li>
-              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=50" alt="Patient" />
-              <div class="patient-details">
-                <strong>Loeara Phanj</strong>
-                <span>Report</span>
+
+              <span class="danger">+4.3%</span>
+            </div>
+
+            <h3>37</h3>
+
+            <p>ត្រូវការតាមដាន</p>
+
+            <div class="progress">
+              <div style="width: 42%"></div>
+            </div>
+
+          </div>
+
+
+          <div class="stat-card purple">
+
+            <div class="stat-top">
+              <div class="stat-icon">
+                🧪
               </div>
-              <span class="time-badge">01:00 PM</span>
-            </li>
-            <li>
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50" alt="Patient" />
-              <div class="patient-details">
-                <strong>Komola Haris</strong>
-                <span>Common Cold</span>
-              </div>
-              <span class="time-badge">01:30 PM</span>
-            </li>
-          </ul>
+
+              <span class="growth">+15.8%</span>
+            </div>
+
+            <h3>186</h3>
+
+            <p>លទ្ធផលរួចរាល់</p>
+
+            <div class="progress">
+              <div style="width: 86%"></div>
+            </div>
+
+          </div>
+
         </div>
 
-        <!-- Next Patient Details -->
-        <div class="card patient-detail-card">
-          <h3>Next Patient Details</h3>
-          <div class="patient-profile-header">
-            <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100" alt="Sanath Deo" />
+
+        <!-- Patients -->
+        <div class="card patient-card">
+
+          <div class="card-header">
+
             <div>
-              <strong>Sanath Deo</strong>
-              <p>Health Cheakup</p>
+              <h3>អ្នកជំងឺថ្មីៗ</h3>
+              <p>បញ្ជីអ្នកជំងឺដែលមកពិនិត្យថ្មីៗ</p>
             </div>
-            <div class="patient-id-box">
-              <span class="label">Patient ID</span>
-              <strong>02200920005</strong>
-            </div>
+
+            <button class="view-btn">
+              មើលទាំងអស់ →
+            </button>
+
           </div>
 
-          <div class="patient-meta-grid">
-            <div><span>D. O. B</span><strong>15 January 1989</strong></div>
-            <div><span>Sex</span><strong>Male</strong></div>
-            <div><span>Weight</span><strong>59 Kg</strong></div>
-            <div><span>Last Appainment</span><strong>15 Dec - 2021</strong></div>
-            <div><span>Hight</span><strong>172 cm</strong></div>
-            <div><span>Reg. Date</span><strong>10 Dec 2021</strong></div>
+
+          <div class="table-wrapper">
+
+            <table>
+
+              <thead>
+
+                <tr>
+                  <th>Patient ID</th>
+                  <th>ឈ្មោះ</th>
+                  <th>ភេទ</th>
+                  <th>អាយុ</th>
+                  <th>ការពិនិត្យ</th>
+                  <th>ស្ថានភាព</th>
+                  <th>Action</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr
+                  v-for="patient in filteredPatients"
+                  :key="patient.id"
+                >
+
+                  <td>
+                    <strong>{{ patient.id }}</strong>
+                  </td>
+
+                  <td>
+                    <div class="patient-name">
+                      <div class="patient-avatar">
+                        {{ patient.name.charAt(0) }}
+                      </div>
+
+                      {{ patient.name }}
+                    </div>
+                  </td>
+
+                  <td>{{ patient.gender }}</td>
+
+                  <td>{{ patient.age }}</td>
+
+                  <td>{{ patient.test }}</td>
+
+                  <td>
+                    <span
+                      class="status"
+                      :class="patient.status.toLowerCase()"
+                    >
+                      <span></span>
+                      {{ patient.status }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <button class="action-btn">
+                      ⋮
+                    </button>
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
           </div>
 
-          <div class="history-section">
-            <h4>Patient History</h4>
-            <div class="tags">
-              <span class="tag orange">Asthma</span>
-              <span class="tag blue">Hypertention</span>
-              <span class="tag red">Fever</span>
-            </div>
-          </div>
-
-          <div class="action-buttons">
-            <button class="btn-blue">📞 (308) 555-0102</button>
-            <button class="btn-outline">📄 Document</button>
-            <button class="btn-outline">💬 Chat</button>
-          </div>
         </div>
+
       </section>
 
-      <!-- Bottom Grid Section -->
-      <section class="grid-bottom">
-        <!-- Patients Review -->
-        <div class="card review-card">
-          <h3>Patients Review</h3>
-          <div class="review-bars">
-            <div class="review-row"><span>Excellent</span><div class="bar"><div class="fill" style="width: 85%;"></div></div></div>
-            <div class="review-row"><span>Great</span><div class="bar"><div class="fill green" style="width: 60%;"></div></div></div>
-            <div class="review-row"><span>Good</span><div class="bar"><div class="fill orange" style="width: 40%;"></div></div></div>
-            <div class="review-row"><span>Avarage</span><div class="bar"><div class="fill cyan" style="width: 25%;"></div></div></div>
-          </div>
-        </div>
-
-        <!-- Appointment Request -->
-        <div class="card request-card">
-          <div class="card-header-flex">
-            <h3>Appointment Requast</h3>
-            <a href="#" class="see-all">See All</a>
-          </div>
-          <ul class="request-list">
-            <li>
-              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=50" alt="Maria" />
-              <div>
-                <strong>Maria Sarafat</strong>
-                <span>Cold</span>
-              </div>
-              <div class="request-actions">
-                <button class="accept">✔️</button>
-                <button class="reject">❌</button>
-                <button class="msg">💬</button>
-              </div>
-            </li>
-            <li>
-              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=50" alt="Jhon" />
-              <div>
-                <strong>Jhon Deo</strong>
-                <span>Over swtting</span>
-              </div>
-              <div class="request-actions">
-                <button class="accept">✔️</button>
-                <button class="reject">❌</button>
-                <button class="msg">💬</button>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Calendar Widget -->
-        <div class="card calendar-card">
-          <div class="card-header-flex">
-            <h3>Calander</h3>
-            <span class="calendar-month">December - 2021</span>
-          </div>
-          <div class="calendar-grid">
-            <span class="day-name">Sa</span><span class="day-name">Su</span><span class="day-name">Mo</span><span class="day-name">Tu</span><span class="day-name">We</span><span class="day-name">Th</span><span class="day-name">Fr</span>
-            <span>18</span><span>19</span><span>20</span><span class="active-day">21</span><span>22</span><span>23</span><span>24</span>
-            <span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span>
-            <span class="muted">01</span><span class="muted">02</span><span class="muted">03</span><span class="muted">04</span><span class="muted">05</span><span class="muted">06</span><span class="muted">07</span>
-          </div>
-        </div>
-      </section>
     </main>
+
   </div>
 </template>
 
-<script>
-import router from '@/router';
-
-export default {
-  name: 'Dashboard',
-  data() {
-    return {
-      // Add reactive state variables here if needed
-    }
-  }
-}
-</script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: 'Inter', sans-serif;
 }
 
-.dashboard-container {
-  display: flex;
-  background-color: #f4f7fc;
+.app {
   min-height: 100vh;
-  color: #333;
+  display: flex;
+  background: #f5f7fb;
+  color: #172033;
+  font-family:
+    Inter,
+    "Noto Sans Khmer",
+    "Segoe UI",
+    sans-serif;
 }
 
-/* Sidebar Styling */
+
+/* SIDEBAR */
+
 .sidebar {
-  width: 260px;
+  width: 255px;
+  min-height: 100vh;
   background: #ffffff;
-  border-right: 1px solid #eaeaea;
+  border-right: 1px solid #e8ebf2;
+  padding: 25px 16px;
   display: flex;
   flex-direction: column;
-  padding: 24px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
 }
 
-.doctor-profile {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.profile-img {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-bottom: 12px;
-  border: 3px solid #e0e8ff;
-}
-
-.doctor-name {
-  font-size: 16px;
-  font-weight: 700;
-  color: #1a3353;
-}
-
-.doctor-title {
-  font-size: 11px;
-  color: #8898aa;
-  margin-top: 4px;
-}
-
-.nav-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.nav-item {
+.logo {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  color: #6b7c93;
-  text-decoration: none;
-  font-weight: 500;
-  border-radius: 8px;
-  transition: all 0.2s ease;
+  gap: 12px;
+  padding: 5px 10px 35px;
 }
 
-.nav-item:hover, .nav-item.active {
-  background-color: #f0f4ff;
-  color: #2b5def;
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: 0 8px 20px #2563eb30;
 }
 
-.nav-item.logout {
+.logo h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.logo span {
+  font-size: 11px;
+  color: #8b93a7;
+}
+
+.menu-title {
+  color: #a0a7b7;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 0 12px 12px;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.menu-item {
+  border: none;
+  background: transparent;
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #687083;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .25s ease;
+  text-align: left;
+}
+
+.menu-item:hover {
+  background: #f1f5ff;
+  color: #2563eb;
+  transform: translateX(3px);
+}
+
+.menu-item.active {
+  background: linear-gradient(
+    135deg,
+    #2563eb,
+    #3b82f6
+  );
+  color: white;
+  box-shadow: 0 8px 20px #2563eb30;
+}
+
+.menu-icon {
+  width: 24px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.sidebar-bottom {
   margin-top: auto;
-  color: #ff5b5b;
 }
 
-/* Main Content Styling */
-.main-content {
+.doctor-card {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f7f9fc;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.doctor-avatar,
+.profile-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    #2563eb,
+    #06b6d4
+  );
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.doctor-info {
+  display: flex;
+  flex-direction: column;
   flex: 1;
-  padding: 24px 32px;
-  overflow-y: auto;
+}
+
+.doctor-info strong {
+  font-size: 11px;
+}
+
+.doctor-info span {
+  font-size: 9px;
+  color: #8b93a7;
+}
+
+.more {
+  color: #9ba3b4;
+}
+
+
+/* MAIN */
+
+.main {
+  margin-left: 255px;
+  width: calc(100% - 255px);
 }
 
 .header {
+  height: 78px;
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid #e8ebf2;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
+  padding: 0 35px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
-.page-title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #1a3353;
+.header h1 {
+  margin: 0;
+  font-size: 21px;
 }
 
-.header-actions {
+.header p {
+  margin: 4px 0 0;
+  color: #929aaa;
+  font-size: 11px;
+}
+
+.header-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 15px;
 }
 
-.icon-btn {
-  background: #fff;
-  border: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-  cursor: pointer;
+.search-box {
+  width: 220px;
+  height: 38px;
+  background: #f6f8fb;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  background: #eef2f7;
-  padding: 8px 16px;
-  border-radius: 20px;
+  padding: 0 12px;
   gap: 8px;
 }
 
-.search-bar input {
+.search-box span {
+  font-size: 22px;
+  color: #9aa2b2;
+}
+
+.search-box input {
   border: none;
-  background: transparent;
   outline: none;
-  font-size: 14px;
+  background: transparent;
+  width: 100%;
+  font-size: 11px;
 }
 
-/* Cards Base */
-.card {
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+.notification {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #edf0f5;
+  background: white;
+  border-radius: 10px;
+  cursor: pointer;
+  position: relative;
 }
 
-/* Stats Row */
-.stats-row {
+.notification span {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.profile strong,
+.profile small {
+  display: block;
+}
+
+.profile strong {
+  font-size: 11px;
+}
+
+.profile small {
+  color: #929aaa;
+  font-size: 9px;
+  margin-top: 2px;
+}
+
+
+/* CONTENT */
+
+.content {
+  padding: 28px 35px 50px;
+}
+
+.welcome {
+  min-height: 170px;
+  border-radius: 20px;
+  padding: 28px 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 85% 30%,
+      #60a5fa40,
+      transparent 30%
+    ),
+    linear-gradient(
+      120deg,
+      #172554,
+      #1e40af
+    );
+  color: white;
+  position: relative;
+  animation: slideUp .6s ease;
+}
+
+.welcome h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.welcome p {
+  color: #dbeafe;
+  font-size: 12px;
+  margin: 8px 0 18px;
+}
+
+.primary-btn {
+  border: none;
+  background: white;
+  color: #1d4ed8;
+  padding: 10px 17px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.primary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px #0003;
+}
+
+.liver-animation {
+  font-size: 100px;
+  margin-right: 60px;
+  animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 15px 20px #0003);
+}
+
+.pulse-circle {
+  position: absolute;
+  right: 110px;
+  width: 150px;
+  height: 150px;
+  border: 2px solid #ffffff30;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+
+/* STATS */
+
+.stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-bottom: 24px;
+  grid-template-columns:
+    repeat(4, 1fr);
+  gap: 17px;
+  margin-top: 20px;
 }
 
 .stat-card {
-  background: #ffffff;
-  padding: 20px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  background: white;
+  border: 1px solid #edf0f5;
+  border-radius: 17px;
+  padding: 18px;
+  transition: .3s;
+  animation: slideUp .7s ease;
 }
 
-.stat-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px #17203312;
 }
 
-.blue-bg {
-  background: #e8f0fe;
-  color: #1a73e8;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: #8898aa;
-}
-
-.stat-value {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a3353;
-  margin: 4px 0;
-}
-
-.stat-sub {
-  font-size: 11px;
-  color: #b0bac5;
-}
-
-/* Middle Grid */
-.grid-middle {
-  display: grid;
-  grid-template-columns: 1.2fr 1.3fr 1.5fr;
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-.summary-card h3, .appointment-card h3, .patient-detail-card h3, .review-card h3, .request-card h3, .calendar-card h3 {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1a3353;
-  margin-bottom: 16px;
-}
-
-.card-header-flex {
+.stat-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
 }
 
-.see-all {
-  font-size: 12px;
-  color: #2b5def;
-  text-decoration: none;
+.stat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #eff6ff;
 }
 
-.chart-container {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
+.growth,
+.danger {
+  font-size: 9px;
+  font-weight: 700;
 }
 
-.donut-chart {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: conic-gradient(#1a73e8 0deg 220deg, #ffc107 220deg 310deg, #d2e3fc 310deg 360deg);
+.growth {
+  color: #16a34a;
 }
 
-.chart-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 12px;
-  color: #6b7c93;
+.danger {
+  color: #ef4444;
 }
 
-.legend-item {
+.stat-card h3 {
+  margin: 13px 0 3px;
+  font-size: 25px;
+}
+
+.stat-card p {
+  margin: 0;
+  font-size: 10px;
+  color: #8b93a7;
+}
+
+.progress {
+  height: 4px;
+  background: #edf0f5;
+  margin-top: 15px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress div {
+  height: 100%;
+  background: #3b82f6;
+  border-radius: 10px;
+  animation: progress 1.2s ease;
+}
+
+.green .progress div {
+  background: #10b981;
+}
+
+.orange .progress div {
+  background: #f59e0b;
+}
+
+.purple .progress div {
+  background: #8b5cf6;
+}
+
+
+/* GRID */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #edf0f5;
+  border-radius: 17px;
+  padding: 20px;
+  animation: slideUp .8s ease;
+}
+
+.card-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.card-header p {
+  margin: 4px 0 0;
+  color: #9aa2b2;
+  font-size: 9px;
+}
+
+.card-header select {
+  border: 1px solid #edf0f5;
+  background: white;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 9px;
+  color: #6b7280;
+}
+
+
+/* CHART */
+
+.chart {
+  height: 250px;
+  display: flex;
+  margin-top: 20px;
+}
+
+.chart-y {
+  width: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 27px;
+  color: #a2a9b8;
+  font-size: 8px;
+}
+
+.chart-area {
+  flex: 1;
+  position: relative;
+}
+
+.chart-area svg {
+  width: 100%;
+  height: 220px;
+  position: absolute;
+  top: 0;
+}
+
+.chart-line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawChart 2s ease forwards;
+}
+
+.grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #edf0f5;
+}
+
+.line1 { top: 15px; }
+.line2 { top: 65px; }
+.line3 { top: 115px; }
+.line4 { top: 165px; }
+
+.chart-labels {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  color: #a2a9b8;
+}
+
+
+/* DONUT */
+
+.health-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.donut {
+  width: 150px;
+  height: 150px;
+  margin: 22px auto;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      #22c55e 0 72%,
+      #f59e0b 72% 92%,
+      #ef4444 92% 100%
+    );
+  display: grid;
+  place-items: center;
+  animation: rotateIn 1s ease;
+}
+
+.donut::before {
+  content: "";
+  width: 105px;
+  height: 105px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+}
+
+.donut-inner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.donut-inner strong {
+  display: block;
+  font-size: 21px;
+}
+
+.donut-inner span {
+  font-size: 9px;
+  color: #9aa2b2;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.legend div {
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  color: #6b7280;
+}
+
+.legend strong {
+  margin-left: auto;
+  color: #172033;
 }
 
 .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  margin-right: 8px;
 }
 
-.dot.blue { background: #d2e3fc; }
-.dot.yellow { background: #ffc107; }
-.dot.dark-blue { background: #1a73e8; }
-
-/* Appointment List */
-.appointment-list, .request-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.normal {
+  background: #22c55e;
 }
 
-.appointment-list li, .request-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
+.warning {
+  background: #f59e0b;
 }
 
-.appointment-list img, .request-list img {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
+.critical {
+  background: #ef4444;
 }
 
-.patient-details {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+
+/* TABLE */
+
+.patient-card {
+  margin-top: 18px;
 }
 
-.patient-details strong {
-  color: #1a3353;
-  font-size: 13px;
-}
-
-.patient-details span {
-  color: #8898aa;
-  font-size: 11px;
-}
-
-.time-badge {
-  font-size: 11px;
-  padding: 4px 8px;
-  background: #f0f4ff;
-  color: #2b5def;
-  border-radius: 6px;
-}
-
-.time-badge.on-going {
-  background: #e6f4ea;
-  color: #137333;
-}
-
-/* Patient Detail Card Styles */
-.patient-profile-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  position: relative;
-}
-
-.patient-profile-header img {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.patient-profile-header strong {
-  font-size: 14px;
-  color: #1a3353;
-}
-
-.patient-profile-header p {
-  font-size: 12px;
-  color: #8898aa;
-}
-
-.patient-id-box {
-  margin-left: auto;
-  text-align: right;
-}
-
-.patient-id-box .label {
-  display: block;
-  font-size: 10px;
-  color: #8898aa;
-}
-
-.patient-id-box strong {
-  font-size: 11px;
-  color: #2b5def;
-}
-
-.patient-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  font-size: 11px;
-  margin-bottom: 16px;
-  background: #f8fafc;
-  padding: 10px;
+.view-btn {
+  border: none;
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 8px 12px;
   border-radius: 8px;
-}
-
-.patient-meta-grid span {
-  color: #8898aa;
-  display: block;
-}
-
-.patient-meta-grid strong {
-  color: #1a3353;
-}
-
-.history-section h4 {
-  font-size: 12px;
-  color: #1a3353;
-  margin-bottom: 8px;
-}
-
-.tags {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
-.tag {
-  font-size: 10px;
-  padding: 3px 8px;
-  border-radius: 4px;
-}
-
-.tag.orange { background: #fef3c7; color: #d97706; }
-.tag.blue { background: #e0f2fe; color: #0284c7; }
-.tag.red { background: #fee2e2; color: #dc2626; }
-
-.action-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-blue {
-  background: #1a73e8;
-  color: #fff;
-  border: none;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 11px;
+  font-size: 9px;
   cursor: pointer;
 }
 
-.btn-outline {
-  background: transparent;
-  border: 1px solid #d2d6dc;
-  color: #4b5563;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 11px;
-  cursor: pointer;
+.table-wrapper {
+  overflow-x: auto;
+  margin-top: 18px;
 }
 
-/* Bottom Grid */
-.grid-bottom {
-  display: grid;
-  grid-template-columns: 1.2fr 1.3fr 1.5fr;
-  gap: 20px;
+table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.review-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 12px;
-  color: #6b7c93;
+th {
+  color: #9aa2b2;
+  font-size: 9px;
+  font-weight: 600;
+  text-align: left;
+  padding: 12px;
+  background: #fafbfc;
 }
 
-.review-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.review-row span {
-  width: 60px;
-}
-
-.bar {
-  flex: 1;
-  height: 6px;
-  background: #edf2f7;
-  border-radius: 3px;
-  margin-left: 12px;
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  background: #1a73e8;
-  border-radius: 3px;
-}
-
-.fill.green { background: #34a853; }
-.fill.orange { background: #facc15; }
-.fill.cyan { background: #06b6d4; }
-
-.request-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.request-actions button {
-  border: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #f0f2f6;
   font-size: 10px;
 }
 
-.request-actions .accept { background: #d1fae5; color: #065f46; }
-.request-actions .reject { background: #fee2e2; color: #991b1b; }
-.request-actions .msg { background: #dbeafe; color: #1e40af; }
-
-/* Calendar */
-.calendar-month {
-  font-size: 12px;
-  color: #8898aa;
+.patient-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
 }
 
-.calendar-grid {
+.patient-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #e0ecff;
+  color: #2563eb;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-  font-size: 12px;
-  gap: 8px 0;
+  place-items: center;
+  font-weight: 700;
 }
 
-.day-name {
-  color: #8898aa;
-  font-weight: 500;
-  font-size: 11px;
+.status {
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
-.active-day {
-  background: #1a73e8;
-  color: #fff;
+.status span {
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto;
 }
 
-.muted {
-  color: #cbd5e1;
+.status.normal {
+  background: #ecfdf5;
+  color: #16a34a;
 }
+
+.status.normal span {
+  background: #22c55e;
+}
+
+.status.warning {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.status.warning span {
+  background: #f59e0b;
+}
+
+.status.critical {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.status.critical span {
+  background: #ef4444;
+}
+
+.action-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #8b93a7;
+  font-size: 18px;
+}
+
+
+/* ANIMATIONS */
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(.8);
+    opacity: .8;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes progress {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes drawChart {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rotateIn {
+  from {
+    transform: rotate(-90deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: rotate(0);
+    opacity: 1;
+  }
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+
+  .stats {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 800px) {
+
+  .sidebar {
+    width: 70px;
+    padding: 20px 8px;
+  }
+
+  .logo > div:last-child,
+  .menu-title,
+  .menu-item span:last-child,
+  .doctor-info,
+  .more {
+    display: none;
+  }
+
+  .logo {
+    justify-content: center;
+    padding-bottom: 30px;
+  }
+
+  .menu-item {
+    justify-content: center;
+  }
+
+  .main {
+    margin-left: 70px;
+    width: calc(100% - 70px);
+  }
+
+  .header {
+    padding: 0 18px;
+  }
+
+  .header-right {
+    gap: 7px;
+  }
+
+  .search-box {
+    width: 150px;
+  }
+
+  .profile div:nth-child(2),
+  .profile > span {
+    display: none;
+  }
+
+  .content {
+    padding: 20px;
+  }
+
+  .welcome {
+    padding: 25px;
+  }
+
+  .liver-animation {
+    margin-right: 10px;
+    font-size: 70px;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .header h1 {
+    font-size: 17px;
+  }
+
+  .header p {
+    display: none;
+  }
+
+  .search-box {
+    width: 120px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome {
+    min-height: 190px;
+  }
+
+  .welcome h2 {
+    font-size: 18px;
+  }
+
+  .liver-animation {
+    display: none;
+  }
+
+}
+
 </style>
