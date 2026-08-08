@@ -65,45 +65,72 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import swal from 'sweetalert2';
-
+import { supabase } from '@/lib/supabase';
 
 const router = useRouter();
 const email = ref('');
 const password = ref('');
 const isLoading = ref(false);
 
-const handleSubmit = (event) => {
-    event.preventDefault();
-    isLoading.value = true;
+const handleSubmit = async (event) => {
+  event.preventDefault();
+  isLoading.value = true;
 
-    // Simulate smooth loading feedback
-    setTimeout(() => {
-        const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
-        const user = users.find((item) => item.email === email.value && item.password === password.value);
-  
-        if (!user) {
-            swal.fire({
-                icon: "error",
-                title: "Incorrect email or password",
-                text: "Please check yours password or email and try again.",
-                width: "400px",
-                padding: "1.5em",
-                background: "#f8fafc",
-                confirmButtonColor: "#0ea5e9",
-                boxsahadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
-                customClass: {
-                    title: "text-lg font-semibold text-gray-800",
-                    content: "text-gray-600",
-                    confirmButton: "px-4 py-2 rounded-md text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75"
-                }
-            }); 
-            isLoading.value = false;
-            return;
-        }
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.value,
+      password: password.value,
+    });
 
-        router.push({ name: 'Dashboard' });
-    }, 500);
+    console.log('Supabase signIn response', { data, error });
+    isLoading.value = false;
+
+    if (error) {
+      const message = error.message?.toLowerCase().includes('confirm')
+        ? 'Your email is not confirmed yet. Check your inbox for the confirmation link and try again.'
+        : error.message || JSON.stringify(error);
+
+      swal.fire({
+        icon: 'error',
+        title: 'Sign in failed',
+        text: message,
+        width: '420px',
+        padding: '1.25em',
+        background: '#f8fafc',
+        confirmButtonColor: '#0ea5e9',
+      });
+      return;
+    }
+
+    // If there's a user but no session, they may need to confirm their email
+    if (data?.user && !data?.session) {
+      swal.fire({
+        icon: 'info',
+        title: 'Confirm your email',
+        text: 'Please confirm your email address (check your inbox) before signing in.',
+        width: '420px',
+        padding: '1.25em',
+        confirmButtonColor: '#0ea5e9',
+      });
+      return;
+    }
+
+    // Successful sign-in with session available
+    router.push({ name: 'Dashboard' });
+  } catch (err) {
+    isLoading.value = false;
+    console.error('Unexpected sign-in error', err);
+    swal.fire({
+      icon: 'error',
+      title: 'Unexpected error',
+      text: err?.message || String(err),
+      width: '420px',
+      padding: '1.25em',
+      confirmButtonColor: '#0ea5e9',
+    });
+  }
 };
+
 </script>
 
 <style scoped>

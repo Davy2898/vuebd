@@ -88,6 +88,8 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import swal from 'sweetalert2';
+import { supabase } from '@/lib/supabase';
 
 const router = useRouter();
 const name = ref('');
@@ -96,36 +98,63 @@ const password = ref('');
 const confirmPassword = ref('');
 const isLoading = ref(false);
 
-const handleSubmit = (event) => {
-    event.preventDefault();
+const handleSubmit = async (event) => {
+  event.preventDefault();
 
-    // Check if passwords match
-    if (password.value !== confirmPassword.value) {
-        alert('Passwords do not match. Please check again.');
-        return;
+  if (password.value !== confirmPassword.value) {
+    swal.fire({ icon: 'warning', title: 'Password mismatch', text: 'Passwords do not match. Please check again.' });
+    return;
+  }
+
+  isLoading.value = true;
+
+  try {
+    const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email.value,
+      password: password.value,
+      options: {
+        emailRedirectTo: `${appUrl}/`,
+        data: {
+          full_name: name.value,
+        },
+      },
+    });
+
+    console.log('Supabase signUp response', { data, error });
+    isLoading.value = false;
+
+    if (error) {
+      swal.fire({ icon: 'error', title: 'Registration failed', text: error.message || JSON.stringify(error) });
+      return;
     }
 
-    isLoading.value = true;
+    if (data?.user) {
+      const { error: profileError } = await supabase.from('profiles').upsert({
+        id: data.user.id,
+        email: data.user.email,
+        full_name: name.value,
+      }, { onConflict: 'id' });
 
-    // Simulate smooth loading feedback
-    setTimeout(() => {
-        const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
-        
-        // Check if user already exists
-        const existingUser = users.find((item) => item.email === email.value);
-        if (existingUser) {
-            alert('An account with this email already exists.');
-            isLoading.value = false;
-            return;
-        }
+      if (profileError) {
+        console.error('Profile insert failed', profileError);
+      }
+    }
 
-        // Save new user including name
-        users.push({ name: name.value, email: email.value, password: password.value });
-        localStorage.setItem('registeredUsers', JSON.stringify(users));
+    swal.fire({
+      icon: 'success',
+      title: 'Registration successful',
+      text: 'Please check your email for a confirmation link before signing in.',
+      confirmButtonColor: '#0ea5e9',
+    });
 
-        alert('Registration successful! Please sign in.');
-        router.push({ name: 'SignIn' });
-    }, 500);
+    router.push({ name: 'SignIn' });
+  } catch (err) {
+    isLoading.value = false;
+    console.error('Unexpected sign-up error', err);
+    swal.fire({ icon: 'error', title: 'Unexpected error', text: err?.message || String(err) });
+  }
 };
 </script>
 

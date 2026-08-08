@@ -1,3 +1,28 @@
+<script setup>
+import { onMounted, ref } from 'vue';
+import { supabase } from '@/lib/supabase';
+
+const users = ref([]);
+
+const fetchUsers = async () => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Failed to load users', error);
+    return;
+  }
+
+  users.value = data || [];
+};
+
+onMounted(() => {
+  fetchUsers();
+});
+</script>
+
 <template>
   <div class="dashboard-container">
     <!-- Sidebar Navigation -->
@@ -51,6 +76,24 @@
           <button class="icon-btn menu-toggle">☰</button>
         </div>
       </header>
+
+      <!-- Registered Users -->
+      <section class="stats-row">
+        <div class="stat-card" style="width: 100%; max-width: 100%;">
+          <div class="stat-icon blue-bg">👥</div>
+          <div class="stat-info" style="width: 100%;">
+            <span class="stat-label">Registered Users</span>
+            <h2 class="stat-value">{{ users.length }}</h2>
+            <div class="stat-sub" style="display: block; margin-top: 10px; font-size: 0.85rem;">
+              <ul style="margin: 0; padding-left: 1rem; list-style: disc;">
+                <li v-for="user in users" :key="user.id">
+                  {{ user.full_name || 'Unnamed user' }} — {{ user.email }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- Stats Cards Row -->
       <section class="stats-row">

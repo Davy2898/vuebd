@@ -36,3 +36,20 @@ npm run dev
 ```sh
 npm run build
 ```
+
+## Supabase Setup
+
+1. Create a Supabase project at https://app.supabase.com.
+2. Enable Email/Auth in the Authentication settings.
+3. Create a `.env` file in the project root with:
+
+```env
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-public-key
+```
+
+4. Restart the Vite dev server and run:
+
+```sh
+npm run dev
+```
