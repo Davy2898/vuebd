@@ -8,7 +8,7 @@ const router = useRouter()
 
 const menuItems = [
   { name: 'អ្នកជំងឺ', icon: '👥', to: '/patients-today' },
-  { name: 'ពិនិត្យថ្លើម', icon: '🩺' },
+  { name: 'ពិនិត្យថ្លើម', icon: '🩺', to: '/opd-form' },
   { name: 'លទ្ធផល', icon: '🧪' },
   { name: 'របាយការណ៍', icon: '📊' },
 ]

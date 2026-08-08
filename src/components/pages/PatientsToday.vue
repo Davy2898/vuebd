@@ -6,8 +6,8 @@ const router = useRouter()
 const search = ref('')
 
 const menuItems = [
-  { name: 'អ្នកជំងឺ', icon: '👥', active: true },
-  { name: 'ពិនិត្យថ្លើម', icon: '🩺' },
+  { name: 'អ្នកជំងឺ', icon: '👥', active: true, to: '/patients-today' },
+  { name: 'ពិនិត្យថ្លើម', icon: '🩺', to: '/opd-form' },
   { name: 'លទ្ធផល', icon: '🧪' },
   { name: 'របាយការណ៍', icon: '📊' },
 ]
@@ -80,6 +80,11 @@ const completedCount = computed(() =>
 
 function openMenu(item) {
   if (item.name === 'អ្នកជំងឺ') {
+    return
+  }
+
+  if (item.to) {
+    router.push(item.to)
     return
   }
 
