@@ -96,7 +96,7 @@ function openMenu(item) {
   <div class="app">
     <aside class="sidebar">
       <button class="logo" @click="router.push('/dashboard')">
-        <div class="logo-icon">✚</div>
+        <img class="brand-logo" src="@/components/logo/p.png" alt="LiverCare logo" />
         <div>
           <h2>LiverCare</h2>
           <span>Medical Center</span>
@@ -281,16 +281,12 @@ function openMenu(item) {
   text-align: left;
 }
 
-.logo-icon {
+.brand-logo {
   width: 42px;
   height: 42px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, #2563eb, #06b6d4);
-  color: white;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  box-shadow: 0 8px 20px #2563eb30;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
 }
 
 .logo h2 {

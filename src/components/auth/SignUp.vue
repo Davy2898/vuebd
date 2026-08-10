@@ -2,7 +2,10 @@
   <div class="modern-register-page">
     <div class="register-card-container animate-fade-in">
       <div class="register-card">
-        
+        <div class="brand-logo-container">
+          <img src="@/components/logo/p.png" alt="LiverCare logo" class="brand-logo" />
+        </div>
+
         <!-- Header Branding -->
         <div class="card-header-custom text-center">
           <RouterLink to="/" class="brand-title">
@@ -201,7 +204,7 @@ const handleSubmit = async (event) => {
 
 /* Header */
 .card-header-custom {
-  padding: 35px 30px 15px 30px;
+  padding: 18px 30px 12px 30px;
 }
 
 .brand-title {
@@ -317,6 +320,25 @@ const handleSubmit = async (event) => {
 
 .login-redirect a:hover span {
   text-decoration: underline;
+}
+
+.brand-logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.brand-logo {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(2, 132, 199, 0.12));
+  padding: 10px;
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.12);
 }
 
 /* Loading Spinner */

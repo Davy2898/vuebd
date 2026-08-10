@@ -2,11 +2,15 @@
   <div class="modern-login-page">
     <div class="login-card-container animate-fade-in">
       <div class="login-card">
-        
+
+        <div class="brand-logo-container">
+          <img src="@/components/logo/p.png" alt="LiverCare logo" class="brand-logo" />
+        </div>
+
         <!-- Header Branding -->
         <div class="card-header-custom text-center">
           <RouterLink to="/" class="brand-title">
-            <b>Admin</b> LTE
+            <b>Admin</b> LTE 
           </RouterLink>
           <p class="brand-subtitle">Sign in to manage your inventory & orders</p>
         </div>
@@ -176,17 +180,19 @@ const handleSubmit = async (event) => {
 
 /* Header */
 .card-header-custom {
-  padding: 35px 30px 15px 30px;
+  padding: 18px 30px 12px 30px;
 }
 
 .brand-title {
   font-size: 1.5rem;
   color: #1e293b;
   text-decoration: none;
+
 }
 
 .brand-title b {
   color: #0ea5e9;
+ 
 }
 
 .brand-subtitle {
@@ -303,7 +309,24 @@ const handleSubmit = async (event) => {
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+.brand-logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
 
+.brand-logo {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(2, 132, 199, 0.12));
+  padding: 10px;
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.12);
+}
 
 @keyframes spin {
   to { transform: rotate(360deg); }
