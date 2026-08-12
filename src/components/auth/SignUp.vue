@@ -133,17 +133,9 @@ const handleSubmit = async (event) => {
       return;
     }
 
-    if (data?.user) {
-      const { error: profileError } = await supabase.from('profiles').upsert({
-        id: data.user.id,
-        email: data.user.email,
-        full_name: name.value,
-      }, { onConflict: 'id' });
-
-      if (profileError) {
-        console.error('Profile insert failed', profileError);
-      }
-    }
+    // The database trigger in supabase-schema.sql creates the profile securely.
+    // Do not insert profiles from the browser: email confirmation may not have
+    // established an authenticated session yet.
 
     swal.fire({
       icon: 'success',

@@ -1,8 +1,12 @@
 <script setup>
-import { computed, reactive } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import Swal from 'sweetalert2'
+import { getPatient, saveOpdVisit } from '@/lib/medical-records'
 
 const router = useRouter()
+const route = useRoute()
+const isSaving = ref(false)
 
 const form = reactive({
   patientInfo: {
@@ -42,10 +46,27 @@ const form = reactive({
   treatment: 'Tenofovir 300 mg, 1 cp (Po) 60 cp',
   followUp: {
     time: '08:10',
-    date: '19-02-2026'
+    date: new Date().toISOString().slice(0, 10)
   },
   physician: {
     name: 'សុខ រ៉េន'
+  }
+})
+
+onMounted(async () => {
+  if (!route.query.patientId) return
+  try {
+    const patient = await getPatient(route.query.patientId)
+    Object.assign(form.patientInfo, {
+      id: patient.id,
+      patientId: patient.patient_number,
+      name: patient.full_name,
+      gender: patient.gender || '',
+      age: patient.age || '',
+      nationality: patient.nationality || '',
+    })
+  } catch (error) {
+    console.error('Unable to load patient', error)
   }
 })
 
@@ -59,9 +80,22 @@ const physicalNotesText = computed({
   }
 })
 
-const submitForm = () => {
-  console.log('Submitted Data:', JSON.parse(JSON.stringify(form)))
-  alert('Form data saved!')
+const submitForm = async () => {
+  if (!form.patientInfo.name || !form.patientInfo.patientId) {
+    await Swal.fire({ icon: 'warning', title: 'Patient information is required', text: 'Enter the patient name and ID before saving.' })
+    return
+  }
+
+  isSaving.value = true
+  try {
+    await saveOpdVisit(form)
+    await Swal.fire({ icon: 'success', title: 'OPD record saved', text: 'The patient record has been saved securely to Supabase.' })
+  } catch (error) {
+    console.error('Unable to save OPD visit', error)
+    await Swal.fire({ icon: 'error', title: 'Could not save record', text: error.message || 'Please try again.' })
+  } finally {
+    isSaving.value = false
+  }
 }
 </script>
 
@@ -190,7 +224,7 @@ const submitForm = () => {
               </label>
               <label>
                 <span>Date</span>
-                <input v-model="form.followUp.date" type="text" />
+                <input v-model="form.followUp.date" type="date" />
               </label>
             </div>
           </fieldset>
@@ -200,7 +234,7 @@ const submitForm = () => {
             <input v-model="form.physician.name" type="text" />
           </fieldset>
 
-          <button class="primary-btn" type="submit">Save Form</button>
+          <button class="primary-btn" type="submit" :disabled="isSaving">{{ isSaving ? 'Saving…' : 'Save Form' }}</button>
         </form>
       </section>
     </main>

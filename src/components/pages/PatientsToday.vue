@@ -1,9 +1,17 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import Swal from 'sweetalert2'
+import { createPatientAppointment, getTodayAppointments } from '@/lib/medical-records'
 
 const router = useRouter()
 const search = ref('')
+const patientsToday = ref([])
+const isLoading = ref(true)
+const loadError = ref('')
+const showAddPatient = ref(false)
+const isSaving = ref(false)
+const newPatient = reactive({ fullName: '', patientNumber: '', gender: '', age: '', nationality: 'ខ្មែរ', time: '08:00', testType: 'Liver Function Test', status: 'កំពុងរង់ចាំ' })
 
 const menuItems = [
   { name: 'អ្នកជំងឺ', icon: '👥', active: true, to: '/patients-today' },
@@ -12,83 +20,38 @@ const menuItems = [
   { name: 'របាយការណ៍', icon: '📊' },
 ]
 
-const patientsToday = ref([
-  {
-    id: 'P-018',
-    name: 'សុខ ដារ៉ា',
-    gender: 'ប្រុស',
-    age: 35,
-    time: '08:30 AM',
-    test: 'Liver Function Test',
-    status: 'កំពុងរង់ចាំ',
-  },
-  {
-    id: 'P-019',
-    name: 'ចាន់ ស្រីពៅ',
-    gender: 'ស្រី',
-    age: 42,
-    time: '09:15 AM',
-    test: 'ALT / AST',
-    status: 'កំពុងពិនិត្យ',
-  },
-  {
-    id: 'P-020',
-    name: 'ហេង វិសាល',
-    gender: 'ប្រុស',
-    age: 51,
-    time: '10:00 AM',
-    test: 'Ultrasound',
-    status: 'បន្ទាន់',
-  },
-  {
-    id: 'P-021',
-    name: 'ស្រីមុំ',
-    gender: 'ស្រី',
-    age: 29,
-    time: '11:20 AM',
-    test: 'Liver Function Test',
-    status: 'រួចរាល់',
-  },
-])
+const loadPatients = async () => {
+  isLoading.value = true
+  loadError.value = ''
+  try { patientsToday.value = await getTodayAppointments() }
+  catch (error) { loadError.value = error.message || 'Unable to load patients.' }
+  finally { isLoading.value = false }
+}
+
+onMounted(loadPatients)
 
 const filteredPatients = computed(() => {
   const keyword = search.value.toLowerCase().trim()
-
-  if (!keyword) {
-    return patientsToday.value
-  }
-
-  return patientsToday.value.filter((patient) =>
-    [patient.id, patient.name, patient.gender, patient.test, patient.status]
-      .join(' ')
-      .toLowerCase()
-      .includes(keyword)
-  )
+  if (!keyword) return patientsToday.value
+  return patientsToday.value.filter((patient) => [patient.patientNumber, patient.name, patient.gender, patient.test, patient.status].join(' ').toLowerCase().includes(keyword))
 })
+const waitingCount = computed(() => patientsToday.value.filter((patient) => patient.status === 'កំពុងរង់ចាំ').length)
+const checkingCount = computed(() => patientsToday.value.filter((patient) => patient.status === 'កំពុងពិនិត្យ').length)
+const completedCount = computed(() => patientsToday.value.filter((patient) => patient.status === 'រួចរាល់').length)
 
-const waitingCount = computed(() =>
-  patientsToday.value.filter((patient) => patient.status === 'កំពុងរង់ចាំ').length
-)
-
-const checkingCount = computed(() =>
-  patientsToday.value.filter((patient) => patient.status === 'កំពុងពិនិត្យ').length
-)
-
-const completedCount = computed(() =>
-  patientsToday.value.filter((patient) => patient.status === 'រួចរាល់').length
-)
-
-function openMenu(item) {
-  if (item.name === 'អ្នកជំងឺ') {
-    return
-  }
-
-  if (item.to) {
-    router.push(item.to)
-    return
-  }
-
-  router.push('/dashboard')
+function openMenu(item) { if (item.to) router.push(item.to); else router.push('/dashboard') }
+function openOpd(patient) { router.push({ name: 'OPDForm', query: { patientId: patient.patientId, number: patient.patientNumber, name: patient.name } }) }
+async function addPatient() {
+  if (!newPatient.fullName || !newPatient.patientNumber) return
+  isSaving.value = true
+  try {
+    await createPatientAppointment(newPatient)
+    showAddPatient.value = false
+    Object.assign(newPatient, { fullName: '', patientNumber: '', gender: '', age: '', nationality: 'ខ្មែរ', time: '08:00', testType: 'Liver Function Test', status: 'កំពុងរង់ចាំ' })
+    await loadPatients()
+    await Swal.fire({ icon: 'success', title: 'Patient added', text: 'Today’s appointment was saved.' })
+  } catch (error) { await Swal.fire({ icon: 'error', title: 'Could not add patient', text: error.message || 'Please try again.' }) }
+  finally { isSaving.value = false }
 }
 </script>
 
@@ -161,7 +124,7 @@ function openMenu(item) {
             <h2>អ្នកជំងឺសម្រាប់ថ្ងៃនេះ</h2>
             <p>តាមដានម៉ោងពិនិត្យ ប្រភេទតេស្ត និងស្ថានភាពរបស់អ្នកជំងឺ។</p>
           </div>
-          <button class="primary-btn">+ បន្ថែមអ្នកជំងឺ</button>
+          <button class="primary-btn" @click="showAddPatient = true">+ បន្ថែមអ្នកជំងឺ</button>
         </div>
 
         <div class="stats">
@@ -207,9 +170,12 @@ function openMenu(item) {
               </thead>
 
               <tbody>
+                <tr v-if="isLoading"><td colspan="8" class="empty-state">Loading today’s patients…</td></tr>
+                <tr v-else-if="loadError"><td colspan="8" class="empty-state">{{ loadError }} <button class="retry-btn" @click="loadPatients">Retry</button></td></tr>
+                <tr v-else-if="!filteredPatients.length"><td colspan="8" class="empty-state">No patients are scheduled today.</td></tr>
                 <tr v-for="patient in filteredPatients" :key="patient.id">
                   <td>
-                    <strong>{{ patient.id }}</strong>
+                    <strong>{{ patient.patientNumber }}</strong>
                   </td>
                   <td>
                     <div class="patient-name">
@@ -228,7 +194,7 @@ function openMenu(item) {
                     </span>
                   </td>
                   <td>
-                    <button class="action-btn">⋮</button>
+                    <button class="action-btn" title="Open OPD form" @click="openOpd(patient)">🩺</button>
                   </td>
                 </tr>
               </tbody>
@@ -237,6 +203,18 @@ function openMenu(item) {
         </div>
       </section>
     </main>
+
+    <div v-if="showAddPatient" class="modal-backdrop" @click.self="showAddPatient = false">
+      <form class="patient-modal" @submit.prevent="addPatient">
+        <div class="modal-header"><h3>បន្ថែមអ្នកជំងឺ</h3><button type="button" @click="showAddPatient = false">×</button></div>
+        <label>ឈ្មោះ<input v-model.trim="newPatient.fullName" required /></label>
+        <label>Patient ID<input v-model.trim="newPatient.patientNumber" required placeholder="P-022" /></label>
+        <div class="modal-grid"><label>ភេទ<input v-model="newPatient.gender" /></label><label>អាយុ<input v-model.number="newPatient.age" type="number" min="0" max="150" /></label></div>
+        <div class="modal-grid"><label>ម៉ោង<input v-model="newPatient.time" type="time" required /></label><label>ការពិនិត្យ<input v-model="newPatient.testType" /></label></div>
+        <label>ស្ថានភាព<select v-model="newPatient.status"><option>កំពុងរង់ចាំ</option><option>កំពុងពិនិត្យ</option><option>បន្ទាន់</option><option>រួចរាល់</option></select></label>
+        <div class="modal-actions"><button type="button" class="cancel-btn" @click="showAddPatient = false">បោះបង់</button><button class="primary-btn" :disabled="isSaving">{{ isSaving ? 'Saving…' : 'រក្សាទុក' }}</button></div>
+      </form>
+    </div>
   </div>
 </template>
 
@@ -721,6 +699,14 @@ td {
     width: 100%;
   }
 }
+
+.empty-state { text-align: center; padding: 28px; color: #64748b; }
+.retry-btn { border: 0; background: none; color: #2563eb; cursor: pointer; font-weight: 700; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, .45); }
+.patient-modal { width: min(100%, 460px); display: grid; gap: 14px; padding: 24px; border-radius: 16px; background: white; box-shadow: 0 24px 70px rgba(15, 23, 42, .25); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; }.modal-header h3 { margin: 0; }.modal-header button { border: 0; background: none; font-size: 28px; cursor: pointer; color: #64748b; }
+.patient-modal label { display: grid; gap: 6px; color: #475569; font-size: 14px; font-weight: 600; }.patient-modal input, .patient-modal select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font: inherit; }
+.modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }.cancel-btn { border: 0; background: #e2e8f0; color: #334155; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
 
 @media (max-width: 600px) {
   .stats {

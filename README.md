@@ -1,55 +1,45 @@
-# .
+# LiverCare Medical Center
 
-This template should help get you started developing with Vue 3 in Vite.
+Vue 3 + Vite application with Supabase Authentication and a Supabase Postgres database for staff profiles, patients, appointments, and OPD visits.
 
-## Recommended IDE Setup
+## Connect Supabase
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+1. Create a project at [Supabase](https://app.supabase.com), then in **Authentication → Providers** enable Email.
+2. In the Supabase **SQL Editor**, create a query, paste the complete contents of [`supabase-schema.sql`](./supabase-schema.sql), and run it. It creates all application tables, the profile trigger, indexes, and Row Level Security policies.
+3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key. Never use the `service_role` key in this frontend.
+4. Create a local `.env` file from the example:
 
-## Recommended Browser Setup
+   ```sh
+   cp .env.example .env
+   ```
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+   ```env
+   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-public-key
+   # Optional. Needed only if confirmation links should return to a specific deployed URL.
+   VITE_APP_URL=http://localhost:5173
+   ```
 
-## Customize configuration
+5. In **Authentication → URL Configuration**, add your local and deployed application URLs to the Redirect URLs list. For Arena preview, use the preview URL that Vite displays.
+6. Install and run the app:
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+   ```sh
+   npm install
+   npm run dev -- --host 0.0.0.0
+   ```
 
-## Project Setup
+## What is persisted
 
-```sh
-npm install
-```
+- **Sign up / sign in:** Supabase Auth. A database trigger creates a secure `profiles` row from the Auth user.
+- **Patients Today:** reads today’s `appointments` joined to `patients`; the **Add patient** form creates both records.
+- **OPD form:** creates or updates the identified patient and saves a complete `opd_visits` record.
 
-### Compile and Hot-Reload for Development
+All medical record tables have Row Level Security enabled and require an authenticated user. The initial policy allows any signed-in staff user to manage clinical records. Before production, replace that policy with role/clinic-based authorization appropriate for your organization.
+
+## Commands
 
 ```sh
 npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
 npm run build
-```
-
-## Supabase Setup
-
-1. Create a Supabase project at https://app.supabase.com.
-2. Enable Email/Auth in the Authentication settings.
-3. Create a `.env` file in the project root with:
-
-```env
-VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-public-key
-```
-
-4. Restart the Vite dev server and run:
-
-```sh
-npm run dev
+npm run preview
 ```
