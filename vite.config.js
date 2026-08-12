@@ -13,6 +13,8 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
+    // Required for the Arena proxied preview URL; local development is unchanged.
+    allowedHosts: true,
   },
   resolve: {
     alias: {
