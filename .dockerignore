@@ -1,0 +1,21 @@
+# Source control and local editor files
+.git
+.gitignore
+.vscode
+.idea
+
+# Dependencies and generated output
+node_modules
+dist
+dist-ssr
+coverage
+*.log
+npm-debug.log*
+
+# Environment files contain local configuration
+.env
+.env.*
+!.env.example
+
+# Operating-system files
+.DS_Store
